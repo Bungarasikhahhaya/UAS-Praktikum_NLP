@@ -1,0 +1,37 @@
+# Virtual environment
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Output files
+outputs/
+temp/
+logs/
+
+# VSCode
+.vscode/
+static/
+# model checkpoints
+*.pth
+*.pt
+*.ckpt
+*.bin
+
+app/Choqui_utils/
+
+# Ignore semua isi folder data
+data/*
+
+# Tapi tetap izinkan logs.csv
+!data/logs.csv
+
+# Kecualikan folder tertentu (tidak diupload)
+data/audio/
+data/transcript/
+
+whisper.cpp/

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+openai-whisper
+google-genai
+python-dotenv
+gradio
+TTS
+torch
+torchaudio
+librosa
+soundfile
+jiwer
