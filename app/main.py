@@ -104,8 +104,8 @@ def fallback_response(text):
 
 
 # =========================
-# VALIDASI AUDIO ASLI
-# hanya menerima WAV asli
+# VALIDASI FORMAT AUDIO
+# HANYA WAV ASLI
 # =========================
 def validate_audio_file(audio_path):
 
@@ -133,10 +133,21 @@ def validate_audio_file(audio_path):
         print("DETECTED FORMAT:", format_name)
         print("=========================\n")
 
-        # validasi WAV asli
-        if "wav" not in format_name:
+        # hanya wav asli
+        allowed_formats = [
+            "wav",
+            "wave"
+        ]
 
-            return False, (
+        is_wav = any(
+            fmt in format_name
+            for fmt in allowed_formats
+        )
+
+        if not is_wav:
+
+            return (
+                False,
                 "Format audio tidak didukung. "
                 "Sistem hanya menerima file WAV asli."
             )
@@ -145,10 +156,13 @@ def validate_audio_file(audio_path):
 
     except Exception as e:
 
+        print("\n=========================")
         print("VALIDATION ERROR:", e)
+        print("=========================\n")
 
-        return False, (
-            "Gagal memvalidasi file audio."
+        return (
+            False,
+            "Gagal memvalidasi format audio."
         )
 
 
@@ -159,6 +173,21 @@ def validate_audio_file(audio_path):
 async def voice_chat(audio: UploadFile = File(...)):
 
     start_time = time.time()
+
+    # =========================
+    # VALIDASI EXTENSION
+    # =========================
+    original_filename = audio.filename.lower()
+
+    if not original_filename.endswith(".wav"):
+
+        return {
+            "success": False,
+            "error": (
+                "File tidak didukung. "
+                "Gunakan file audio .wav"
+            )
+        }
 
     # =========================
     # SAVE TEMP AUDIO
@@ -178,11 +207,11 @@ async def voice_chat(audio: UploadFile = File(...)):
         )
 
     print("\n=========================")
-    print("Audio Saved:", temp_audio_path)
+    print("AUDIO SAVED:", temp_audio_path)
     print("=========================\n")
 
     # =========================
-    # VALIDASI AUDIO ASLI
+    # VALIDASI FORMAT ASLI
     # =========================
     is_valid, error_message = validate_audio_file(
         temp_audio_path
@@ -190,8 +219,13 @@ async def voice_chat(audio: UploadFile = File(...)):
 
     if not is_valid:
 
-        if os.path.exists(temp_audio_path):
-            os.remove(temp_audio_path)
+        try:
+
+            if os.path.exists(temp_audio_path):
+                os.remove(temp_audio_path)
+
+        except:
+            pass
 
         return {
             "success": False,
@@ -228,7 +262,7 @@ async def voice_chat(audio: UploadFile = File(...)):
 
         print("\n=========================")
         print("TRANSCRIPT:", transcript)
-        print("LANGUAGE  :", language)
+        print("LANGUAGE:", language)
         print("=========================\n")
 
     except Exception as e:
@@ -275,7 +309,7 @@ async def voice_chat(audio: UploadFile = File(...)):
 
         print("\n=========================")
         print("TTS SUCCESS")
-        print("Saved:", output_audio_path)
+        print("SAVED:", output_audio_path)
         print("=========================\n")
 
     except Exception as e:
@@ -330,7 +364,7 @@ async def voice_chat(audio: UploadFile = File(...)):
         print("=========================\n")
 
     # =========================
-    # CLEAN TEMP AUDIO
+    # CLEAN TEMP FILE
     # =========================
     try:
 
